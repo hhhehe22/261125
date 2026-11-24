@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영양교사 미리캔버스 실습 노트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 레이아웃: 연한 하늘빛 머리말(가운데 정렬, 양옆에 캐릭터) → 한 단계씩 쌓이는 흰 카드 실습 → 노란 판에 담긴 설명 */
+:root {
+  --brand: #1ab6c7;
+  --brand-btn: #0fa6b8;
+  --brand-ink: #078a99;
+  --mint: #def7f9;
+  --sun: #ffd83d;
+  --sun-soft: #fff8dc;
+  --sun-line: #f3df8f;
+  --sun-ink: #7a5a00;
+  --pink: #ffe3ee;
+  --ink: #15171c;
+  --ink-soft: #4a505e;
+  --muted: #7a8296;
+  --paper: #ffffff;
+  --card: #ffffff;
+  --panel: #f3f5f8;
+  --line: #e3e8ee;
+  --shadow: 0 6px 20px rgba(40, 80, 110, 0.08);
+  --hero-a: #e3fafd;
+  --hero-b: #f8eefe;
+  --on-btn: #ffffff;
+  --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --brand: #3cc9d8; --brand-btn: #3cc9d8; --brand-ink: #6fdbe6; --mint: #17363c;
+    --sun: #ffd83d; --sun-soft: #2e2a17; --sun-line: #5a4f1c; --sun-ink: #ffe27a; --pink: #3b2430;
+    --ink: #f0f3f7; --ink-soft: #c5ccd8; --muted: #8f98ad;
+    --paper: #14161b; --card: #1d2027; --panel: #191c22; --line: #2b303a; --shadow: 0 6px 20px rgba(0,0,0,.35);
+    --hero-a: #14272c; --hero-b: #241d2e; --on-btn: #0b2a30; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --brand: #3cc9d8; --brand-btn: #3cc9d8; --brand-ink: #6fdbe6; --mint: #17363c;
+  --sun: #ffd83d; --sun-soft: #2e2a17; --sun-line: #5a4f1c; --sun-ink: #ffe27a; --pink: #3b2430;
+  --ink: #f0f3f7; --ink-soft: #c5ccd8; --muted: #8f98ad;
+  --paper: #14161b; --card: #1d2027; --panel: #191c22; --line: #2b303a; --shadow: 0 6px 20px rgba(0,0,0,.35);
+  --hero-a: #14272c; --hero-b: #241d2e; --on-btn: #0b2a30; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.65; letter-spacing: -0.01em; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+h1, h2, h3 { font-weight: 700; text-wrap: balance; margin: 0; line-height: 1.3; letter-spacing: -0.025em; }
+h1 { font-size: clamp(32px, 7vw, 52px); font-weight: 800; line-height: 1.25; }
+h2 { font-size: clamp(22px, 4.5vw, 28px); font-weight: 800; }
+h3 { font-size: 17px; font-weight: 700; }
+p { margin: 0; }
+a { color: var(--brand-ink); font-weight: 500; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.em { font-style: normal; font-size: 1.05em; line-height: 1; }
+
+/* 머리말 */
+header.top { background: linear-gradient(180deg, var(--hero-a) 0%, var(--hero-b) 70%, var(--paper) 100%); padding: 32px 0 28px; }
+.hero { display: grid; grid-template-columns: 150px 1fr 150px; gap: 8px; align-items: end; text-align: center; }
+.hero .mid { padding-bottom: 6px; }
+.hero svg.art { width: 100%; height: auto; display: block; }
+@media (max-width: 800px) { .hero { grid-template-columns: 1fr; } .hero .art-l, .hero .art-r { display: none; } }
+.eyebrow { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 700; color: var(--brand-ink); background: var(--card); border: 1.5px solid var(--brand); border-radius: 99px; padding: 6px 16px; margin-bottom: 18px; box-shadow: var(--shadow); }
+.hl { color: var(--brand-ink); background: linear-gradient(transparent 62%, rgba(255, 216, 61, .75) 62%); padding: 0 4px; }
+header.top p.lead { margin: 16px auto 0; color: var(--ink-soft); max-width: 46ch; }
+.ctas { margin-top: 22px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 99px; height: 48px; padding: 0 22px; font-size: 16px; font-weight: 700; cursor: pointer; border: 2px solid var(--brand-btn); background: var(--card); color: var(--brand-ink); }
+.btn.main { background: var(--brand-btn); color: var(--on-btn); height: 52px; padding: 0 28px; font-size: 17px; box-shadow: 0 6px 14px rgba(15, 166, 184, .3); }
+.btn.sun { background: var(--sun); border-color: var(--sun); color: #3d2f00; }
+.btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.btn { transition: transform .15s; }
+.total { margin: 24px auto 0; max-width: 560px; background: var(--card); border-radius: 99px; padding: 10px 20px; display: flex; gap: 14px; align-items: center; box-shadow: var(--shadow); }
+.total .bar { flex: 1; height: 12px; background: var(--mint); border-radius: 99px; overflow: hidden; }
+.total .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--brand), #5be0cd); border-radius: 99px; transition: width .3s; }
+.total strong { font-variant-numeric: tabular-nums; font-size: 15px; white-space: nowrap; }
+.linkbtn { background: none; border: 0; padding: 4px 6px; color: var(--muted); font-size: 13px; text-decoration: underline; cursor: pointer; white-space: nowrap; }
+.legend { margin-top: 18px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; background: var(--card); border-radius: 99px; padding: 4px 14px 4px 5px; box-shadow: var(--shadow); }
+
+/* 이모지 배지: 실습은 민트 원, 설명은 노란 둥근 사각형 */
+.ico { display: inline-grid; place-items: center; flex: 0 0 auto; width: 46px; height: 46px; font-size: 24px; line-height: 1; }
+.ico.pr { border-radius: 50%; background: var(--mint); }
+.ico.ex { border-radius: 14px; background: var(--sun); }
+.ico.sm { width: 28px; height: 28px; font-size: 15px; }
+.ico.ex.sm { border-radius: 9px; }
+
+/* 흐름 카드 */
+.flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 26px 0 8px; }
+.node { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-width: 0; box-shadow: var(--shadow); transition: transform .15s; }
+.node:hover { transform: translateY(-2px); border-color: var(--brand); }
+.node .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.node .n { font-size: 13px; font-weight: 800; color: var(--brand-ink); background: var(--mint); border-radius: 99px; padding: 1px 10px; }
+.node .t { font-weight: 700; font-size: 15px; line-height: 1.35; }
+.node .s { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.node .p { margin-top: 4px; font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--brand-ink); font-weight: 700; }
+.node.done { background: var(--mint); border-color: var(--brand); }
+@media (max-width: 720px) { .flow { grid-template-columns: repeat(2, 1fr); } }
+
+/* 고정 이동줄 */
+nav.jump { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); }
+nav.jump .wrap { display: flex; gap: 6px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; }
+nav.jump button { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; background: var(--panel); border: 0; border-radius: 99px; padding: 4px 14px 4px 5px; font-size: 14px; font-weight: 700; cursor: pointer; }
+nav.jump button:hover { background: var(--mint); color: var(--brand-ink); }
+
+/* 구역 */
+section.block { margin: 34px 0; scroll-margin-top: 64px; }
+section.block.ex { background: var(--sun-soft); border: 1.5px solid var(--sun-line); border-radius: 28px; padding: 22px 20px; }
+.sec-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.sec-head .ttl { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sec-head > .sub-progress { margin-left: auto; }
+.tag { align-self: flex-start; font-size: 12.5px; font-weight: 800; background: var(--mint); color: var(--brand-ink); padding: 1px 11px; border-radius: 99px; letter-spacing: 0; }
+.tag.explain { background: var(--sun); color: #3d2f00; }
+.make { color: var(--ink-soft); margin: 4px 0 14px; max-width: 66ch; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; box-shadow: var(--shadow); }
+section.block.ex .card { border-color: var(--sun-line); box-shadow: none; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 720px) { .cols { grid-template-columns: 1fr; } }
+.card > h3 { margin-bottom: 8px; }
+.meta { font-size: 13.5px; color: var(--muted); }
+.links { display: flex; gap: 8px; flex-wrap: wrap; font-size: 14px; margin-bottom: 14px; }
+.links a { background: var(--panel); border-radius: 99px; padding: 3px 12px; text-decoration: none; font-weight: 600; }
+.links a:hover { background: var(--mint); }
+
+/* 체크리스트 */
+ul.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; counter-reset: st; }
+ul.steps li { display: flex; gap: 12px; align-items: flex-start; padding: 9px 10px; border-radius: 14px; }
+ul.steps li:hover { background: var(--mint); }
+ul.steps input { appearance: none; -webkit-appearance: none; flex: 0 0 26px; width: 26px; height: 26px; margin: 1px 0 0; border: 2px solid var(--brand); border-radius: 50%; background: var(--card); cursor: pointer; display: grid; place-items: center; transition: transform .15s; }
+ul.steps input:hover { transform: scale(1.08); }
+ul.steps input:checked { background: var(--brand-btn); border-color: var(--brand-btn); }
+ul.steps input:checked::after { content: ""; width: 6px; height: 12px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg) translate(-1px, -1px); }
+ul.steps label { cursor: pointer; flex: 1; min-width: 0; }
+ul.steps li.on label { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--brand); }
+.sub-progress { font-size: 13px; color: var(--brand-ink); font-weight: 800; font-variant-numeric: tabular-nums; background: var(--mint); border-radius: 99px; padding: 2px 12px; }
+.row-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.row-head .sub-progress { margin-left: auto; }
+
+/* 복사 블록 */
+.copybox { border-radius: 16px; padding: 10px 12px 10px 14px; background: var(--panel); display: flex; gap: 12px; align-items: center; }
+.copybox + .copybox { margin-top: 8px; }
+.copybox .txt { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
+.copybox .lab { display: block; font-size: 12.5px; font-weight: 800; color: var(--brand-ink); margin-bottom: 2px; }
+button.copy { flex: 0 0 auto; background: var(--brand-btn); color: var(--on-btn); border: 0; border-radius: 99px; padding: 0 16px; font-size: 14px; font-weight: 700; cursor: pointer; height: 38px; min-width: 70px; }
+button.copy:hover { filter: brightness(1.06); }
+button.copy.ok { background: var(--sun); color: #3d2f00; }
+@media (max-width: 480px) { .copybox { flex-direction: column; align-items: stretch; } }
+
+/* 표 */
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 600; }
+
+/* 값 막대 */
+.bars { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+.bars .r { display: grid; grid-template-columns: 82px 1fr 44px; gap: 8px; align-items: center; font-size: 14px; }
+.bars .t { height: 16px; background: var(--mint); border-radius: 99px; overflow: hidden; }
+.bars .t i { display: block; height: 100%; background: linear-gradient(90deg, var(--brand), #5be0cd); border-radius: 99px; }
+.bars .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; }
+
+/* 요청문 만들기 */
+.builder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+@media (max-width: 720px) { .builder { grid-template-columns: 1fr 1fr; } }
+.builder label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.builder select { font: inherit; font-size: 15px; font-weight: 500; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); min-height: 44px; }
+.builder select:focus { border-color: var(--brand); }
+
+/* 안내 */
+.warn { background: var(--sun-soft); border: 1.5px solid var(--sun-line); border-radius: 16px; padding: 12px 16px; font-size: 14.5px; }
+.check, .stuck { font-size: 14.5px; }
+.check b, .stuck b { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-weight: 800; }
+.check { background: var(--mint); border-color: transparent; }
+.check b { color: var(--brand-ink); }
+.stuck { background: var(--sun-soft); border-color: var(--sun-line); }
+.stuck b { color: var(--sun-ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 13px; background: var(--mint); color: var(--ink); border-radius: 99px; padding: 3px 12px; font-weight: 600; }
+
+.toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--paper); padding: 11px 20px; border-radius: 99px; font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: all .25s; z-index: 20; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+footer { padding: 28px 0 64px; color: var(--ink-soft); font-size: 14px; background: var(--panel); margin-top: 32px; }
+footer ul { padding-left: 18px; margin: 8px 0; }
+
+[hidden] { display: none !important; }
+nav.jump .tabs { display: flex; align-items: center; gap: 10px; }
+nav.jump .tabrow { display: flex; gap: 6px; overflow-x: auto; flex: 1; min-width: 0; padding: 2px 0; }
+nav.jump .tabrow button.on { background: var(--brand-btn); color: var(--on-btn); }
+nav.jump .tabrow button.on .ico { background: rgba(255,255,255,.9); }
+.navprog { flex: 0 0 auto; font-size: 13px; font-weight: 800; color: var(--brand-ink); background: var(--mint); border-radius: 99px; padding: 3px 12px; font-variant-numeric: tabular-nums; }
+.node .fl { margin-top: 6px; align-self: flex-start; font-size: 12px; font-weight: 700; background: var(--sun-soft); color: var(--sun-ink); border: 1px solid var(--sun-line); border-radius: 99px; padding: 0 9px; }
+.node.wide { grid-column: auto; }
+.flow { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 720px) { .flow { grid-template-columns: repeat(2, 1fr); } }
+.page > section.block:first-child { margin-top: 28px; }
+details.fold { margin: 22px 0 0; background: var(--sun-soft); border: 1.5px solid var(--sun-line); border-radius: 24px; }
+details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 24px; font-weight: 700; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary .ft { flex: 1; min-width: 0; }
+details.fold > summary .ft small { display: block; font-size: 12.5px; font-weight: 600; color: var(--sun-ink); }
+details.fold > summary .more { flex: 0 0 auto; font-size: 13px; font-weight: 800; background: var(--sun); color: #3d2f00; border-radius: 99px; padding: 3px 12px; }
+details.fold > summary .more::before { content: "펼쳐 보기 ▾"; }
+details.fold[open] > summary .more::before { content: "접기 ▴"; }
+details.fold > summary:hover { background: rgba(255, 216, 61, .18); }
+.fold-body { padding: 4px 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.fold-body .make { margin: 0; }
+.pager { display: flex; justify-content: space-between; gap: 10px; margin: 36px 0 8px; flex-wrap: wrap; }
+.pager .btn { height: 46px; }
+.page.done-page footer { margin-top: 28px; border-radius: 24px; }
+</style>
+</head>
+<body>
+
+<nav class="jump" aria-label="페이지 이동">
+  <div class="wrap tabs"><div class="tabrow" id="jump"></div><span class="navprog" id="navProg">0 / 0</span></div>
+</nav>
+
+<div class="page" id="pg-home">
+<header class="top">
+  <div class="wrap">
+    <div class="hero">
+      <svg class="art art-l" viewBox="0 0 150 170" role="img" aria-label="김이 모락모락 나는 팥죽 냄비 그림">
+        <path d="M52 40c-8-10 8-14 0-26" fill="none" stroke="#9fdde6" stroke-width="5" stroke-linecap="round"/>
+        <path d="M76 40c-8-10 8-14 0-26" fill="none" stroke="#9fdde6" stroke-width="5" stroke-linecap="round"/>
+        <path d="M100 40c-8-10 8-14 0-26" fill="none" stroke="#9fdde6" stroke-width="5" stroke-linecap="round"/>
+        <rect x="14" y="62" width="14" height="22" rx="7" fill="#ff9aa8"/><rect x="122" y="62" width="14" height="22" rx="7" fill="#ff9aa8"/>
+        <path d="M24 58h102v66c0 18-14 30-30 30H54c-16 0-30-12-30-30z" fill="#ff7d8f"/>
+        <rect x="18" y="50" width="114" height="18" rx="9" fill="#ffb3be"/>
+        <circle cx="56" cy="102" r="6" fill="#3b2a30"/><circle cx="94" cy="102" r="6" fill="#3b2a30"/>
+        <circle cx="45" cy="116" r="7" fill="#ffc2cc"/><circle cx="105" cy="116" r="7" fill="#ffc2cc"/>
+        <path d="M64 114q11 12 22 0" fill="none" stroke="#3b2a30" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M118 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd83d"/>
+      </svg>
+      <div class="mid">
+        <div class="eyebrow"><span class="em">🍚</span>영양교사 미리캔버스 실습 노트</div>
+        <h1>급식 자료, 미리캔버스로<br><span class="hl">뚝딱 만들어 봐요</span></h1>
+        <p class="lead">실습 다섯 가지를 순서대로 따라 하면 결과물이 완성돼요. 단계를 마칠 때마다 체크하고, 넣을 글은 복사 버튼으로 가져가요. 실습에 쓰는 학급, 수치, 메뉴는 모두 가상이에요.</p>
+        <div class="ctas">
+          <button class="btn main" type="button" data-go="p1">첫 실습 시작하기 →</button>
+          <button class="btn" type="button" data-go="exA">설명 먼저 보기</button>
+        </div>
+        <div class="legend">
+          <span><i class="ico pr sm"><i class="em">✏️</i></i>실습: 직접 만들어요</span>
+          <span><i class="ico ex sm"><i class="em">📖</i></i>설명: 실습 아래에서 펼쳐 봐요</span>
+        </div>
+        <div class="total" aria-live="polite">
+          <strong id="totalText">0 / 0 단계</strong>
+          <div class="bar" role="progressbar" aria-label="전체 진행률" aria-valuemin="0" aria-valuemax="100" id="totalBar"><i id="totalFill"></i></div>
+          <button class="linkbtn" id="resetAll" type="button">체크 지우기</button>
+        </div>
+      </div>
+      <svg class="art art-r" viewBox="0 0 150 170" role="img" aria-label="웃고 있는 식판 친구 그림">
+        <path d="M30 24l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ffd83d"/>
+        <path d="M128 70l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ff9aa8"/>
+        <rect x="14" y="40" width="122" height="104" rx="22" fill="#2fc9bd"/>
+        <rect x="24" y="50" width="102" height="84" rx="16" fill="#d9fbf6"/>
+        <rect x="32" y="58" width="48" height="34" rx="12" fill="#fff"/>
+        <rect x="86" y="58" width="32" height="34" rx="12" fill="#fff"/>
+        <rect x="32" y="98" width="86" height="28" rx="12" fill="#fff"/>
+        <circle cx="48" cy="74" r="4.5" fill="#23332f"/><circle cx="66" cy="74" r="4.5" fill="#23332f"/>
+        <path d="M51 82q6 6 12 0" fill="none" stroke="#23332f" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="42" cy="82" r="4" fill="#ffc2cc"/><circle cx="72" cy="82" r="4" fill="#ffc2cc"/>
+        <circle cx="102" cy="75" r="9" fill="#ffb24a"/><circle cx="99" cy="72" r="3" fill="#ffd596"/>
+        <rect x="42" y="106" width="30" height="12" rx="6" fill="#8fd694"/><rect x="78" y="106" width="30" height="12" rx="6" fill="#ff8f8f"/>
+        <path d="M100 150l12 14M116 148l12 16" stroke="#2fc9bd" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+
+
+<div class="wrap"><div class="flow" id="flow" aria-label="실습 흐름"></div></div>
+</div>
+
+<main class="wrap" id="pages">
+
+  <!-- 설명 A -->
+  <section class="block" id="exA">
+    <div class="sec-head"><span class="tag explain">설명 A</span><h2>읽는 사람 기준으로 설계하기</h2></div>
+    <p class="make">기능을 쓰기 전에 누가, 어디서 보는지를 먼저 정한다. 같은 급식 안내도 학부모는 스마트폰으로, 학생은 교실 화면으로, 조리 인력은 출력물로 본다.</p>
+    <div class="card tbl">
+      <table>
+        <thead><tr><th>원칙</th><th>내용</th><th>영양교사 자료 예시</th></tr></thead>
+        <tbody>
+          <tr><td>읽는 사람과 화면을 먼저 정한다</td><td>크기와 글자 크기는 읽는 사람과 화면에서 정해진다.</td><td>같은 식단을 알림용 카드뉴스와 게시용 A4 포스터로 따로 설계한다.</td></tr>
+          <tr><td>한 장에 메시지 하나</td><td>제목이 곧 메시지가 되게 쓴다.</td><td>‘이번 달 새 메뉴 세 가지’처럼 제목에 결론을 둔다.</td></tr>
+          <tr><td>정보에 순서를 준다</td><td>제목, 핵심, 세부 순으로 글자 크기에 차이를 둔다.</td><td>날짜, 메뉴, 알레르기 번호의 크기를 다르게 한다.</td></tr>
+          <tr><td>색은 둘, 글꼴은 둘</td><td>학교 색 하나와 강조색 하나만 쓰고, 강조색은 꼭 봐야 할 곳에만 쓴다.</td><td>알레르기 주의 칸에만 강조색을 쓴다.</td></tr>
+          <tr><td>틀은 한 번만 만든다</td><td>바뀌는 부분과 고정 부분을 먼저 나눈다.</td><td>월간 소식지를 복제해 식단만 바꾼다.</td></tr>
+          <tr><td>정확해야 하는 정보는 옮겨 적고 대조한다</td><td>알레르기, 원산지, 영양 수치는 꾸미는 대상이 아니라 확인하는 대상이다.</td><td>알레르기 번호를 학교 공식 식단과 짝지어 대조한다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 실습 1 -->
+  <section class="block" id="p1">
+    <div class="sec-head"><span class="tag">실습 1</span><h2>절기·명절 음식 홍보물</h2><span class="sub-progress" data-prog="p1"></span></div>
+    <p class="make">급식실 벽에 붙이는 A4 세로 홍보물 한 장이다. 템플릿을 불러와 제목과 날짜, 음식 이미지, 유래 한 줄, 오늘의 급식 메뉴를 바꾼다. 새 기능이 아니라 기본 기능을 다시 써 보는 시간이다.</p>
+    <div class="links">
+      <a href="https://www.mcst.go.kr/usr/child/cultureStory/season/custom.jsp?pTab=2" target="_blank" rel="noopener">문화체육관광부: 24절기</a>
+      <a href="https://month2k.com/dates/division24/2026" target="_blank" rel="noopener">절기 날짜 안내</a>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="row-head"><h3>전체 실습: 동지 팥죽</h3><span class="sub-progress" data-prog="p1"></span></div>
+        <p class="meta" style="margin-bottom:10px">올해(2026년) 동지는 12월 22일이다. 절기는 태양의 위치로 정하는 양력 절기라 해마다 하루쯤 달라질 수 있으니, 실제로 만들 때는 그해 날짜를 확인한다.</p>
+        <ul class="steps" data-steps="p1"></ul>
+      </div>
+      <div class="card">
+        <h3>복사해서 쓸 글</h3>
+        <div class="copybox"><div class="txt"><span class="lab">제목</span><span id="t-p1-title">12월 22일 동지</span></div><button class="copy" type="button" data-from="t-p1-title">복사</button></div>
+        <div class="copybox"><div class="txt"><span class="lab">유래 한 줄</span><span id="t-p1-origin">동지에는 팥죽을 쑤어 먹고, 나쁜 기운을 쫓으려 집 안 곳곳에 뿌렸다.</span></div><button class="copy" type="button" data-from="t-p1-origin">복사</button></div>
+        <div class="copybox"><div class="txt"><span class="lab">오늘의 급식</span><span id="t-p1-menu">동지 팥죽, 백김치, 찐고구마, 동치미, 배</span></div><button class="copy" type="button" data-from="t-p1-menu">복사</button></div>
+        <p class="meta" style="margin-top:8px">알레르기 번호는 일부러 넣지 않았다. 실제로 만들 때는 학교 공식 식단에서 옮겨 적는다.</p>
+      </div>
+      <div class="cols">
+        <div class="card check"><b>확인할 것</b>날짜가 해당 연도와 맞는지, 이미지가 제목을 가리지 않는지, 멀리서 제목이 읽히는지 본다.</div>
+        <div class="card stuck"><b>막힐 때</b>요소가 선택되지 않으면 이미지가 템플릿의 배경에 묶여 있는 경우가 있다. 배경을 선택해 이미지를 따로 분리하거나, 그 위에 새 요소를 올려 가린다.</div>
+      </div>
+      <div class="card">
+        <h3>각자 실습: 음식 하나 골라 같은 순서로 만들기</h3>
+        <p class="meta" style="margin-bottom:10px">오곡밥과 송편은 24절기가 아니라 명절 음식이라 제목에 ‘절기’라는 말은 쓰지 않는다.</p>
+        <div class="stack" id="foods"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 설명 B -->
+  <section class="block" id="exB">
+    <div class="sec-head"><span class="tag explain">설명 B</span><h2>AI 기능과 크레딧</h2></div>
+    <p class="make">미리캔버스의 AI 기능은 미리클 AI라는 이름으로 제공되며, 에디터 왼쪽의 AI 버튼에서 쓴다.</p>
+    <div class="stack">
+      <div class="card tbl">
+        <table>
+          <thead><tr><th>기능</th><th>내용</th><th>한도</th></tr></thead>
+          <tbody>
+            <tr><td>AI 프레젠테이션</td><td>주제를 입력하면 슬라이드 초안을 만든다. 생성, 편집, PPTX 다운로드가 가능하다.</td><td>무료는 월 5회, 프로 이상은 무제한</td></tr>
+            <tr><td>AI 이미지 생성</td><td>AI 드로잉, AI 포토, 흑백사진 컬러복원, 캐릭터 만들기</td><td>하루 크레딧 안에서 사용</td></tr>
+            <tr><td>AI 라이팅</td><td>글감 생성, 맞춤법 검사</td><td>딱 맞는 페이지 찾기, 맞춤법 검사, 내용 피드백은 프레젠테이션 크기(1920×1080px)에서만 보인다.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>크레딧</h3>
+        <div class="chips" style="margin-bottom:10px"><span class="chip">무료 계정 하루 200</span><span class="chip">프로·교육용 프로 하루 1,000</span><span class="chip">매일 자정에 다시 채워짐</span></div>
+        <p>이미지 한 장에 크레딧이 얼마나 드는지는 선택한 스타일에 따라 다르고, 공식 안내에 기능별 차감표는 없다. 그래서 오늘 실습에서 AI 이미지는 한 사람이 1~2장까지만 만든다. 정확한 차감량이 필요하면 미리캔버스 고객센터(1800-7848)에 문의한다.</p>
+      </div>
+      <div class="warn">AI가 만든 이미지와 문구는 그대로 쓰지 않고 내용을 확인한 뒤 쓴다. 학생의 이름, 얼굴, 개인 정보는 AI에 입력하지 않는다.</div>
+    </div>
+  </section>
+
+  <!-- 실습 2 -->
+  <section class="block" id="p2">
+    <div class="sec-head"><span class="tag">실습 2</span><h2>급식실 규칙 AI 포스터</h2><span class="sub-progress" data-prog="p2"></span></div>
+    <p class="make">급식실 벽에 붙일 규칙 안내 포스터 한 장이다. 규칙 다섯 가지는 강사가 주고, 그림은 에디터 안의 AI 이미지 생성으로 만든다. 이 포스터는 실습 5의 영상 재료가 되니 완성한 뒤 복제해 둔다.</p>
+    <div class="links"><a href="https://help.miricanvas.com/hc/ko/articles/33349963638553-AI-%EA%B8%B0%EB%8A%A5-%ED%94%84%EB%A0%88%EC%A0%A0%ED%85%8C%EC%9D%B4%EC%85%98-%EB%94%B1-%EB%A7%9E%EB%8A%94-%ED%8E%98%EC%9D%B4%EC%A7%80-%EB%9D%BC%EC%9D%B4%ED%8C%85-%EC%9D%B4%EB%AF%B8%EC%A7%80-%EC%83%9D%EC%84%B1-%EC%82%AC%EC%9A%A9%ED%95%98%EA%B8%B0" target="_blank" rel="noopener">도움말: AI 기능 사용하기</a></div>
+    <div class="stack">
+      <div class="card">
+        <div class="row-head"><h3>따라 하기</h3><span class="sub-progress" data-prog="p2"></span></div>
+        <ul class="steps" data-steps="p2"></ul>
+      </div>
+      <div class="card">
+        <h3>급식실 규칙 다섯 가지</h3>
+        <div class="copybox"><div class="txt" id="t-p2-rules">1. 손을 깨끗이 씻어요.
+2. 줄을 서서 차례를 기다려요.
+3. 먹을 만큼만 담아요.
+4. 알레르기가 있으면 꼭 말해요.
+5. 식판은 제자리에 돌려놓아요.</div><button class="copy" type="button" data-from="t-p2-rules">전체 복사</button></div>
+        <div class="copybox"><div class="txt"><span class="lab">포스터 제목</span><span id="t-p2-title">급식실에서 함께 지켜요</span></div><button class="copy" type="button" data-from="t-p2-title">복사</button></div>
+      </div>
+      <div class="card">
+        <h3>AI 이미지 예시 프롬프트</h3>
+        <p class="meta" style="margin-bottom:8px">‘사람 얼굴 없음’과 ‘글자 없음’은 안전을 위해 바꾸지 않는다. 동물 종류나 색감 정도만 바꾼다.</p>
+        <div class="copybox"><div class="txt"><span class="lab">1. 급식 친구 캐릭터</span><span id="t-p2-a">식판을 들고 웃고 있는 귀여운 토끼 캐릭터, 밝은 파스텔 색, 단순한 배경, 글자 없음, 사람 얼굴 없음</span></div><button class="copy" type="button" data-from="t-p2-a">복사</button></div>
+        <div class="copybox"><div class="txt"><span class="lab">2. 깨끗한 급식실 장면</span><span id="t-p2-b">깨끗하고 밝은 학교 급식실 일러스트, 식탁과 식판이 가지런히 놓여 있음, 파스텔 톤, 사람 없음, 글자 없음</span></div><button class="copy" type="button" data-from="t-p2-b">복사</button></div>
+        <div class="copybox"><div class="txt"><span class="lab">3. 식판 위 음식 일러스트</span><span id="t-p2-c">밥, 국, 반찬, 과일이 담긴 식판을 위에서 본 귀여운 일러스트, 밝은 색, 사람 없음, 글자 없음</span></div><button class="copy" type="button" data-from="t-p2-c">복사</button></div>
+      </div>
+      <div class="cols">
+        <div class="card check"><b>확인할 것</b>이미지에 글자가 섞여 들어가지 않았는지, 학생 얼굴처럼 보이는 그림이 없는지, 규칙 문장이 멀리서도 읽히는지 본다.</div>
+        <div class="card stuck"><b>막힐 때</b>이미지에 이상한 글자가 생기면 프롬프트에 ‘글자 없음’을 다시 넣어 만든다. 그림이 너무 복잡하면 ‘단순한 배경’을 덧붙인다.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 시연 + 실습 3 -->
+  <section class="block" id="p3">
+    <div class="sec-head"><span class="tag">실습 3</span><h2>급식 만족도 조사 카드뉴스</h2><span class="sub-progress" data-prog="p3"></span></div>
+    <p class="make">설문 결과를 보여 주는 카드뉴스 네 장이다. 차트 요소에 직접 값을 입력해 만든다. 차트를 선택하면 왼쪽 설정창에서 종류, 색, 범례, 글꼴을 바꿀 수 있고, 데이터 편집 버튼이나 차트를 두 번 눌러 값을 고친다.</p>
+    <div class="links"><a href="https://help.miricanvas.com/hc/en-us/articles/4405474999833--Elements-Chart-Use-Guide" target="_blank" rel="noopener">도움말: 차트 요소 사용 가이드</a></div>
+    <div class="stack">
+      <div class="card tbl">
+        <h3>카드뉴스 네 장 구성</h3>
+        <table>
+          <thead><tr><th>장</th><th>내용</th><th>쓰는 기능</th></tr></thead>
+          <tbody>
+            <tr><td>1장</td><td>결론형 제목: 우리 급식, 만족한다는 응답이 79%</td><td>글자 위계</td></tr>
+            <tr><td>2장</td><td>급식 만족도 차트</td><td>차트 입력, 색 두 가지</td></tr>
+            <tr><td>3장</td><td>월별 잔반량 막대 차트</td><td>차트 종류 선택</td></tr>
+            <tr><td>4장</td><td>감사 인사와 다음 계획 한 줄</td><td>글자 정리</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="row-head"><h3>따라 하기</h3><span class="sub-progress" data-prog="p3"></span></div>
+        <ul class="steps" data-steps="p3"></ul>
+      </div>
+      <div class="cols">
+        <div class="card">
+          <h3>급식 만족도 조사 결과 (가상)</h3>
+          <div class="bars" id="bars-sat"></div>
+          <p class="meta" style="margin-top:8px">합계는 100이다.</p>
+          <div style="margin-top:10px"><button class="copy" type="button" data-text="매우 만족	38
+만족	41
+보통	15
+불만족	6">표 복사</button></div>
+        </div>
+        <div class="card">
+          <h3>월별 잔반량 (가상)</h3>
+          <div class="bars" id="bars-waste"></div>
+          <p class="meta" style="margin-top:8px">하루 평균, 단위 kg.</p>
+          <div style="margin-top:10px"><button class="copy" type="button" data-text="3월	42
+4월	39
+5월	36
+6월	33">표 복사</button></div>
+        </div>
+      </div>
+      <div class="copybox"><div class="txt"><span class="lab">1장 제목</span><span id="t-p3-title">우리 급식, 만족한다는 응답이 79%</span></div><button class="copy" type="button" data-from="t-p3-title">복사</button></div>
+      <div class="copybox"><div class="txt"><span class="lab">1장 부제</span><span id="t-p3-sub">2026학년도 2학기 급식 만족도 조사(가상 자료)</span></div><button class="copy" type="button" data-from="t-p3-sub">복사</button></div>
+      <div class="copybox"><div class="txt"><span class="lab">4장 문구</span><span id="t-p3-end">의견을 주셔서 고맙습니다. 다음 학기에도 더 나은 급식을 준비하겠습니다.</span></div><button class="copy" type="button" data-from="t-p3-end">복사</button></div>
+      <div class="cols">
+        <div class="card check"><b>확인할 것</b>입력한 수치의 단위와 합계가 맞는지 본다. 만족도 네 항목의 합이 100이어야 한다. 응답자가 짐작될 만큼 적은 집단은 합쳐서 보여 준다. 차트 아래에 출처를 한 줄 적는다.</div>
+        <div class="card stuck"><b>막힐 때</b>값을 바꿨는데 차트가 그대로라면 데이터 편집 창에서 입력을 마친 뒤 창을 닫았는지 확인한다.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 실습 4 -->
+  <section class="block" id="p4">
+    <div class="sec-head"><span class="tag">실습 4</span><h2>AI로 수업 자료 만들기</h2><span class="sub-progress" data-prog="p4"></span></div>
+    <p class="make">학생에게 보여 줄 식생활 교육 슬라이드다. 강사가 준 요청문의 빈칸을 각자 채워 AI 프레젠테이션으로 초안을 만들고, 마지막에 퀴즈 장을 직접 넣어 링크를 건다.</p>
+    <div class="links">
+      <a href="https://www.miricanvas.com/en/features/ai-presentation-maker" target="_blank" rel="noopener">안내: 미리캔버스 AI 프레젠테이션</a>
+      <a href="https://help.miricanvas.com/hc/en-us/articles/4403836486809-Using-the-Link-Feature" target="_blank" rel="noopener">도움말: 링크 기능 사용하기</a>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <h3>요청문 만들기</h3>
+        <div class="builder">
+          <label for="sel-grade">학년<select id="sel-grade">
+            <option>초등 1~2학년</option><option>초등 3~4학년</option><option selected>초등 5~6학년</option></select></label>
+          <label for="sel-topic">주제<select id="sel-topic">
+            <option selected>편식 줄이기</option><option>잔반 줄이기</option><option>절기와 우리 음식</option><option>식사 예절</option></select></label>
+          <label for="sel-count">장수<select id="sel-count">
+            <option selected>8</option><option>10</option></select></label>
+          <label for="sel-extra">추가 요청<select id="sel-extra">
+            <option value="">없음</option><option value="act">활동지 한 장 추가</option><option value="quiz">퀴즈 두 문항 추가</option></select></label>
+        </div>
+        <div class="copybox"><div class="txt" id="prompt-out"></div><button class="copy" type="button" data-from="prompt-out">요청문 복사</button></div>
+        <p class="meta" style="margin-top:8px">요청문에 영양 수치와 알레르기 정보는 넣지 않는다고 적어 두었다. 만들어진 결과에 그런 내용이 있으면 지운다.</p>
+      </div>
+      <div class="card">
+        <div class="row-head"><h3>따라 하기</h3><span class="sub-progress" data-prog="p4"></span></div>
+        <ul class="steps" data-steps="p4"></ul>
+      </div>
+      <div class="card">
+        <h3>퀴즈 문항</h3>
+        <div class="copybox"><div class="txt"><span class="lab">문제 장</span><span id="t-p4-q">다음 중 비타민 C가 많이 들어 있는 음식은?
+① 귤  ② 쌀밥  ③ 두부</span></div><button class="copy" type="button" data-from="t-p4-q">복사</button></div>
+        <div class="copybox"><div class="txt"><span class="lab">정답 장(① 귤)</span><span id="t-p4-ok">맞아요! 귤에는 비타민 C가 많이 들어 있어요.</span></div><button class="copy" type="button" data-from="t-p4-ok">복사</button></div>
+        <div class="copybox"><div class="txt"><span class="lab">오답 장(② ③)</span><span id="t-p4-no">다시 한번 생각해 볼까요?</span></div><button class="copy" type="button" data-from="t-p4-no">복사</button></div>
+      </div>
+      <div class="cols">
+        <div class="card check"><b>확인할 것</b>AI가 쓴 영양 정보, 날짜, 표현은 그대로 쓰지 않고 읽어 보며 점검한다. 요청문에서 빼라고 한 영양 수치가 들어갔다면 지운다. 학생 개인정보는 요청문에 쓰지 않는다.</div>
+        <div class="card stuck"><b>막힐 때</b>링크는 편집 화면에서 눌리지 않을 수 있다. 슬라이드쇼, 공유 보기, 고해상도 PDF에서 확인한다. 결과가 마음에 들지 않으면 학년과 주제를 구체적으로 바꿔 다시 만든다. 무료 계정은 AI 프레젠테이션이 월 5회로 제한된다.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 실습 5 -->
+  <section class="block" id="p5">
+    <div class="sec-head"><span class="tag">실습 5</span><h2>규칙 안내 영상</h2><span class="sub-progress" data-prog="p5"></span></div>
+    <p class="make">실습 2의 포스터를 페이지로 나누어 만드는 짧은 영상이다. 새로 만들 것이 거의 없다. 급식실 모니터에 틀어 주거나 학교 홈페이지에 올릴 수 있다.</p>
+    <div class="links">
+      <a href="https://help.miricanvas.com/hc/en-us/articles/4404567555609" target="_blank" rel="noopener">도움말: 애니메이션 적용하기</a>
+      <a href="https://help.miricanvas.com/hc/en-us/articles/18849810778905-Download-Design-as-Video-or-GIF" target="_blank" rel="noopener">도움말: 영상 또는 GIF로 다운로드</a>
+    </div>
+    <div class="stack">
+      <div class="card tbl">
+        <h3>페이지 구성</h3>
+        <table>
+          <thead><tr><th>페이지</th><th>내용</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>제목 ‘급식실에서 함께 지켜요’</td></tr>
+            <tr><td>2~6</td><td>규칙 하나씩 (그림은 실습 2의 AI 이미지를 같이 쓴다)</td></tr>
+            <tr><td>7</td><td>마무리 ‘맛있게 먹고, 깨끗하게 정리해요’</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="row-head"><h3>따라 하기</h3><span class="sub-progress" data-prog="p5"></span></div>
+        <ul class="steps" data-steps="p5"></ul>
+      </div>
+      <div class="copybox"><div class="txt"><span class="lab">마무리 문구</span><span id="t-p5-end">맛있게 먹고, 깨끗하게 정리해요</span></div><button class="copy" type="button" data-from="t-p5-end">복사</button></div>
+      <div class="cols">
+        <div class="card check"><b>확인할 것</b>MP4는 전체 10분, 페이지당 5분, 32쪽까지이고 GIF는 10초, 32쪽까지다. 한도를 넘으면 자동으로 잘려서 내려받아진다. 등장·퇴장 방식과 시간을 세부 조정하는 기능은 프로 구독에서 쓸 수 있다. 영상은 화면이 빨리 지나가므로 알레르기 번호나 수치처럼 정확해야 하는 정보는 넣지 않는다.</div>
+        <div class="card stuck"><b>막힐 때</b>영상이 너무 길면 규칙 수를 줄인다. 다섯 가지 이내가 영상으로 보기에도 알맞다.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 설명 C -->
+  <section class="block" id="exC">
+    <div class="sec-head"><span class="tag explain">설명 C</span><h2>공유와 내보내기 정리</h2></div>
+    <p class="make">영양교사는 학교에 한 명인 경우가 많아 담임교사나 행정실과 주고받는 자료를 한 번에 정리하는 방법이 중요하다. 같은 자료도 쓰임에 따라 받는 형식이 다르다.</p>
+    <div class="card tbl">
+      <table>
+        <thead><tr><th>쓰임</th><th>받는 형식</th><th>참고</th></tr></thead>
+        <tbody>
+          <tr><td>인쇄해서 게시</td><td>고해상도 PDF</td><td>링크를 넣었다면 PDF에서 작동하는지 확인한다.</td></tr>
+          <tr><td>학교 홈페이지, 메신저</td><td>이미지</td><td>글자가 작으면 작은 화면에서 읽기 어렵다.</td></tr>
+          <tr><td>급식실 모니터, 홈페이지 영상</td><td>MP4 또는 GIF</td><td>한도를 넘지 않는지 확인한다.</td></tr>
+          <tr><td>다른 사람이 고쳐야 하는 자료</td><td>PPT</td><td>서식이 일부 달라질 수 있어 확인한다.</td></tr>
+          <tr><td>함께 고치기</td><td>사용자 초대</td><td>실시간으로 함께 편집할 수 있다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="meta" style="margin-top:8px">공유 링크는 보기 전용으로 두고, 개인정보가 없는지 확인한 뒤 올린다.</p>
+  </section>
+
+  <!-- 점검 -->
+  <section class="block" id="verify">
+    <div class="sec-head"><span class="tag explain">점검</span><h2>정확해야 하는 정보의 점검</h2><span class="sub-progress" data-prog="v"></span></div>
+    <p class="make">알레르기, 원산지, 영양 수치는 새로 쓰는 것이 아니라 공식 자료에서 옮겨 적고 대조하는 작업이다. 미리캔버스로 만든 자료는 안내용 보조 자료이고, 식단을 정식으로 공개하는 방법은 학교가 정한 기존 방식을 따른다.</p>
+    <div class="card"><ul class="steps" data-steps="v"></ul></div>
+  </section>
+
+  <!-- 활용 -->
+  <section class="block" id="after">
+    <div class="sec-head"><span class="tag explain">연수 후</span><h2>이어서 해 볼 일</h2></div>
+    <div class="card">
+      <ul style="margin:0; padding-left:20px; display:flex; flex-direction:column; gap:6px;">
+        <li>연간 제작 달력: 신학기 급식 안내, 월간 소식지, 절기 음식 홍보물, 학기말 만족도 결과 안내를 달별로 배치해 두면 매달 처음부터 만드는 부담이 줄어든다.</li>
+        <li>틀 복제: 오늘 만든 포스터와 카드뉴스를 틀로 보관하고, 다음 달에는 글자와 수치만 바꾼다.</li>
+        <li>템플릿 공유: 만든 자료를 영양교사끼리 링크로 나누면 학교마다 같은 작업을 반복하지 않는다. 개인정보와 학교 고유 정보는 지운 뒤 공유한다.</li>
+        <li>후속 연수: 한 학기 뒤 사례 나눔 시간을 두고, 실제로 쓴 자료와 어려웠던 점으로 심화 내용을 정한다.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <strong>참고 자료</strong>
+    <ul>
+      <li><a href="https://help.miricanvas.com/hc/en-us/articles/4405474999833--Elements-Chart-Use-Guide" target="_blank" rel="noopener">차트 요소 사용 가이드</a></li>
+      <li><a href="https://help.miricanvas.com/hc/en-us/articles/4403836486809-Using-the-Link-Feature" target="_blank" rel="noopener">링크 기능 사용하기</a></li>
+      <li><a href="https://help.miricanvas.com/hc/en-us/articles/4404567555609" target="_blank" rel="noopener">애니메이션 적용하기</a></li>
+      <li><a href="https://help.miricanvas.com/hc/en-us/articles/18849810778905-Download-Design-as-Video-or-GIF" target="_blank" rel="noopener">영상 또는 GIF로 다운로드</a></li>
+      <li><a href="https://www.miricanvas.com/en/features/ai-presentation-maker" target="_blank" rel="noopener">미리캔버스 AI 프레젠테이션</a></li>
+      <li><a href="https://www.miricanvas.com/edu/pricing" target="_blank" rel="noopener">교육용 미리캔버스 가격 안내</a></li>
+      <li><a href="https://www.mcst.go.kr/usr/child/cultureStory/season/custom.jsp?pTab=2" target="_blank" rel="noopener">문화체육관광부: 24절기</a></li>
+      <li><a href="https://encykorea.aks.ac.kr/Article/E0038389" target="_blank" rel="noopener">한국민족문화대백과: 오신반</a></li>
+      <li><a href="https://www.korea.kr/briefing/policyBriefingView.do?newsId=60010533" target="_blank" rel="noopener">정책브리핑: 정월대보름 두배 즐기기</a></li>
+      <li><a href="https://www.rda.go.kr/middlePopOpenPopNongsaroDBView.do?no=1471" target="_blank" rel="noopener">농촌진흥청: 추석 명절음식 즐겁게 만들고 맛있게 먹기</a></li>
+    </ul>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  var STEPS = {
+    p1: [
+      "미리캔버스 홈의 템플릿 검색창에 ‘동지’를 입력한다. 결과가 마음에 들지 않으면 ‘팥죽’, ‘24절기’로 다시 검색한다. 세로형 포스터 템플릿 하나를 고른다.",
+      "편집 화면에서 제목 글자를 두 번 눌러 ‘12월 22일 동지’로 바꾼다.",
+      "템플릿에 들어 있는 음식 이미지를 선택해 지운다. 왼쪽 메뉴의 요소에서 ‘팥죽’을 검색해 어울리는 것을 넣는다. 검색 결과가 없으면 ‘죽’이나 ‘팥’으로 검색한다. 크기와 위치는 제목과 겹치지 않게 맞춘다.",
+      "유래 문구를 바꾼다. 두 줄이 넘지 않게 쓰고, 글자 크기는 제목보다 작게 한다.",
+      "아래쪽 ‘오늘의 급식’ 칸에 메뉴를 쓴다. 알레르기 번호는 학교 공식 식단에서 옮겨 적는 것이 원칙이므로, 연습에서는 번호 없이 쓴다.",
+      "색을 점검한다. 템플릿의 색이 많으면 두 가지로 줄이고, 강조색은 제목 하나에만 쓴다."
+    ],
+    p2: [
+      "새 디자인을 A4 세로로 만든다.",
+      "에디터 왼쪽의 AI 버튼을 눌러 AI 이미지 생성(AI 드로잉)을 연다.",
+      "위의 예시 프롬프트 중 하나를 고르거나 직접 써서 이미지를 만든다. 동물 종류나 색감 정도만 바꾸고, ‘사람 얼굴 없음’과 ‘글자 없음’ 조건은 그대로 둔다.",
+      "결과가 마음에 들지 않으면 프롬프트의 단어를 한두 개만 바꿔 한 번 더 만든다. 크레딧이 줄어드니 1~2장 안에서 끝낸다.",
+      "이미지를 포스터 위쪽에 넣고, 아래에 제목 ‘급식실에서 함께 지켜요’를 쓴다.",
+      "규칙 다섯 가지를 번호와 짧은 문장으로 쓴다. 한 줄에 규칙 하나, 글자 크기는 모두 같게 한다. 번호만 강조색으로 바꾼다.",
+      "완성한 페이지를 복제해 둔다. 이 복제본은 실습 5에서 영상으로 만든다."
+    ],
+    p3: [
+      "새 디자인을 카드뉴스 크기로 만들고 네 장이 되게 페이지를 추가한다.",
+      "1장에 결론 문장을 제목으로 쓴다. 부제로 ‘2026학년도 2학기 급식 만족도 조사(가상 자료)’를 작게 쓴다.",
+      "2장에서 요소의 차트를 열어 막대형을 고르고, 데이터 편집에 만족도 수치(매우 만족 38, 만족 41, 보통 15, 불만족 6)를 입력한다.",
+      "색을 두 가지로 줄이고, 가장 중요한 막대만 강조색으로 바꾼다. 차트 제목은 ‘만족한다는 응답이 79%였다’처럼 결론 문장으로 쓴다.",
+      "3장에서 같은 방법으로 월별 잔반량(3월 42, 4월 39, 5월 36, 6월 33)을 입력한다. 변화를 보려면 막대형이나 선형이 읽기 쉽다.",
+      "4장에 ‘의견을 주셔서 고맙습니다. 다음 학기에도 더 나은 급식을 준비하겠습니다.’라고 쓴다.",
+      "네 장을 복제해 보관한다. 다음 학기에는 수치와 제목만 바꾸면 된다."
+    ],
+    p4: [
+      "에디터 왼쪽의 AI 버튼에서 AI 프레젠테이션을 고른다.",
+      "위의 ‘요청문 만들기’에서 고른 요청문을 복사해 붙여 넣는다.",
+      "만들어진 개요를 읽고 필요 없는 장을 지우거나 순서를 바꾼 뒤 슬라이드를 생성한다.",
+      "마지막에 장을 세 개 추가한다. 문제 장, 정답 장, 오답 장이다. 문제 장에는 퀴즈 문항과 보기를 쓴다.",
+      "‘① 귤’ 글자를 선택해 왼쪽 메뉴의 링크에서 정답 장을 연결하고, 나머지 보기는 오답 장을 연결한다. 오답 장에는 문제 장으로 돌아가는 링크를 단다.",
+      "슬라이드쇼를 눌러 링크가 제대로 움직이는지 확인한다."
+    ],
+    p5: [
+      "실습 2에서 복제해 둔 페이지를 열고, 같은 페이지를 일곱 장이 되게 복제한다.",
+      "2~6쪽에는 규칙을 하나씩만 남기고 글자를 크게 키운다. 나머지 규칙은 지운다. 1쪽과 7쪽에는 제목과 마무리 문장을 쓴다.",
+      "아무것도 선택하지 않은 상태에서 화면 아래의 애니메이션 메뉴를 눌러 페이지 효과를 고른다. 모든 페이지에 같은 효과를 적용하는 옵션이 있다.",
+      "규칙 글자를 선택해 요소 애니메이션을 따로 준다. 글자에는 타자기 같은 효과가 있다.",
+      "오른쪽 위 더보기(···) 메뉴에서 슬라이드쇼를 시작해 움직임을 확인한다.",
+      "다운로드에서 MP4를 고른다. 학교 홈페이지에 올릴 용도라면 GIF도 받아 본다."
+    ],
+    v: [
+      "알레르기 유발식품 표시와 번호가 학교 공식 식단과 한 글자도 다르지 않다. 표에 붙여 넣은 뒤에도 번호가 빠지거나 바뀔 수 있으니 다시 본다.",
+      "원산지와 영양 수치를 학교에서 공개하는 정보와 공식 자료로 다시 확인했다. 차트 숫자는 단위와 합계를 맞춰 보았고, AI가 만든 문구는 그대로 쓰지 않았다.",
+      "절기 날짜와 유래를 해당 연도의 공식 자료와 대조했다. 절기 음식은 지역과 가정에 따라 다를 수 있어 하나로 단정하지 않았다.",
+      "얼굴이 나오는 사진과 학생 이름을 동의 없이 쓰지 않았다. 설문 결과는 합계만 실었고, AI 챗봇에도 실제 학생 정보를 넣지 않았다.",
+      "QR, 링크, 공유 권한은 학교가 공식으로 운영하는 페이지만 연결했고 인쇄 전에 휴대폰으로 스캔해 보았다. 공유 링크는 보기 전용이다."
+    ]
+  };
+
+  var FOODS = [
+    { name: "입춘 오신반", when: "입춘", line: "입춘에는 다섯 가지 맵고 신 생채 나물, 오신반을 먹었다.", menu: "잡곡밥, 봄나물 무침, 달걀국, 불고기, 귤", src: "한국민족문화대백과 ‘오신반’", url: "https://encykorea.aks.ac.kr/Article/E0038389", title: "입춘 오신반" },
+    { name: "정월 대보름 오곡밥", when: "음력 1월 15일", line: "정월 대보름에는 오곡밥과 나물, 부럼을 먹으며 한 해의 건강과 풍년을 빌었다.", menu: "오곡밥, 묵은나물, 어묵국, 김구이, 귤", src: "정책브리핑 ‘정월대보름 두배 즐기기’", url: "https://www.korea.kr/briefing/policyBriefingView.do?newsId=60010533", title: "정월 대보름 오곡밥" },
+    { name: "추석 송편", when: "음력 8월 15일", line: "추석에는 그해 거둔 햅곡식으로 송편을 빚어 먹었다.", menu: "잡곡밥, 토란국, 잡채, 송편, 배", src: "농촌진흥청 ‘추석 명절음식’", url: "https://www.rda.go.kr/middlePopOpenPopNongsaroDBView.do?no=1471", title: "추석 송편" }
+  ];
+
+  var STORE = "mc-guide-checks-v1";
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch (e) { state = {}; }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  // 체크리스트 그리기
+  Object.keys(STEPS).forEach(function (key) {
+    var ul = document.querySelector('[data-steps="' + key + '"]');
+    if (!ul) return;
+    ul.innerHTML = STEPS[key].map(function (t, i) {
+      var id = "c-" + key + "-" + i;
+      return '<li data-id="' + id + '"><input type="checkbox" id="' + id + '"><label for="' + id + '">' + esc(t) + '</label></li>';
+    }).join("");
+  });
+
+  // 각자 실습 음식 카드
+  var foodsEl = document.getElementById("foods");
+  foodsEl.innerHTML = FOODS.map(function (f, i) {
+    return '<div class="card"><h3>' + esc(f.name) + ' <span class="meta">(' + esc(f.when) + ')</span></h3>' +
+      '<div class="copybox"><div class="txt"><span class="lab">제목</span><span id="f-t-' + i + '">' + esc(f.title) + '</span></div><button class="copy" type="button" data-from="f-t-' + i + '">복사</button></div>' +
+      '<div class="copybox"><div class="txt"><span class="lab">유래 한 줄</span><span id="f-l-' + i + '">' + esc(f.line) + '</span></div><button class="copy" type="button" data-from="f-l-' + i + '">복사</button></div>' +
+      '<div class="copybox"><div class="txt"><span class="lab">오늘의 급식(가상)</span><span id="f-m-' + i + '">' + esc(f.menu) + '</span></div><button class="copy" type="button" data-from="f-m-' + i + '">복사</button></div>' +
+      '<p class="meta" style="margin-top:8px">근거: <a href="' + f.url + '" target="_blank" rel="noopener">' + esc(f.src) + '</a></p></div>';
+  }).join("");
+
+  // 값 막대
+  function bars(id, rows, max) {
+    document.getElementById(id).innerHTML = rows.map(function (r) {
+      return '<div class="r"><span>' + esc(r[0]) + '</span><span class="t"><i style="width:' + (r[1] / max * 100) + '%"></i></span><span class="v">' + r[1] + '</span></div>';
+    }).join("");
+  }
+  bars("bars-sat", [["매우 만족", 38], ["만족", 41], ["보통", 15], ["불만족", 6]], 45);
+  bars("bars-waste", [["3월", 42], ["4월", 39], ["5월", 36], ["6월", 33]], 45);
+
+  // 요청문 만들기
+  var selIds = ["sel-grade", "sel-topic", "sel-count", "sel-extra"];
+  function buildPrompt() {
+    var g = document.getElementById("sel-grade").value;
+    var t = document.getElementById("sel-topic").value;
+    var c = document.getElementById("sel-count").value;
+    var x = document.getElementById("sel-extra").value;
+    var s = g + " 대상 " + t + " 식생활 교육 슬라이드 " + c + "장. 도입 질문, 핵심 내용 세 가지, 생활 속 사례, 함께 해 볼 활동, 마지막 장 퀴즈 순서로 구성한다. 어려운 말은 쉬운 말로 바꾸고 한 장에 세 줄을 넘기지 않는다. 영양 수치와 알레르기 정보는 넣지 않는다.";
+    if (x === "act") s += " 활동지 한 장을 추가한다.";
+    if (x === "quiz") s += " 퀴즈는 두 문항으로 한다.";
+    document.getElementById("prompt-out").textContent = s;
+  }
+  selIds.forEach(function (id) { document.getElementById(id).addEventListener("change", buildPrompt); });
+  buildPrompt();
+
+  // 흐름 막대와 이동줄
+  var PRACTICES = [
+    { id: "p1", e: "🍲", n: 1, t: "절기·명절 음식 홍보물", s: "템플릿, 요소 검색, 글자 수정", x: "설명 A 읽는 사람 기준" },
+    { id: "p2", e: "🖼️", n: 2, t: "급식실 규칙 AI 포스터", s: "AI 이미지 생성, 글자 위계", x: "설명 B AI와 크레딧" },
+    { id: "p3", e: "📊", n: 3, t: "만족도 카드뉴스", s: "차트 요소, 결론형 제목" },
+    { id: "p4", e: "🤖", n: 4, t: "AI 수업 자료", s: "AI 프레젠테이션, 퀴즈 링크" },
+    { id: "p5", e: "🎬", n: 5, t: "규칙 안내 영상", s: "애니메이션, MP4 받기", x: "설명 C 공유·내보내기" }
+  ];
+  document.getElementById("flow").innerHTML = PRACTICES.map(function (p) {
+    return '<button class="node" type="button" data-go="' + p.id + '"><span class="top"><span class="n">실습 ' + p.n + '</span><i class="ico pr sm"><i class="em">' + p.e + '</i></i></span><span class="t">' + esc(p.t) + '</span><span class="s">' + esc(p.s) + '</span>' + (p.x ? '<span class="fl">📖 ' + p.x + '</span>' : '') + '<span class="p" data-nodeprog="' + p.id + '"></span></button>';
+  }).join("") + '<button class="node" type="button" data-go="done"><span class="top"><span class="n">마무리</span><i class="ico pr sm"><i class="em">✅</i></i></span><span class="t">점검하고 이어 가기</span><span class="s">정확한 정보 점검, 연수 후 활용, 참고 자료</span><span class="p" data-nodeprog="v"></span></button>';
+
+  var EMO = { home: "🏠", p1: "🍲", p2: "🖼️", p3: "📊", p4: "🤖", p5: "🎬", done: "✅" };
+  var TABS = [["home", "홈"], ["p1", "실습 1"], ["p2", "실습 2"], ["p3", "실습 3"], ["p4", "실습 4"], ["p5", "실습 5"], ["done", "마무리"]];
+  var ORDER = TABS.map(function (t) { return t[0]; });
+  document.getElementById("jump").innerHTML = TABS.map(function (t) {
+    var kind = /^p[1-5]$/.test(t[0]) ? "pr" : "ex";
+    return '<button type="button" data-page="' + t[0] + '"><i class="ico ' + kind + ' sm"><i class="em">' + EMO[t[0]] + '</i></i>' + t[1] + '</button>';
+  }).join("");
+
+  var FOLD_PAGE = { exA: "p1", exB: "p2", exC: "p5", verify: "done", after: "done" };
+  function show(id, openId) {
+    if (ORDER.indexOf(id) < 0) id = "home";
+    ORDER.forEach(function (k) { var el = document.getElementById("pg-" + k); if (el) el.hidden = (k !== id); });
+    document.querySelectorAll("#jump button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-page") === id); });
+    var on = document.querySelector('#jump button.on');
+    if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) {} }
+    var target = null;
+    if (openId) {
+      target = document.getElementById(openId);
+      if (target && target.tagName === "DETAILS") target.open = true;
+    }
+    if (target) target.scrollIntoView({ block: "start" }); else window.scrollTo(0, 0);
+    try { if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id); } catch (e) {}
+  }
+  window.mcShow = show;
+  window.addEventListener("hashchange", function () { show(location.hash.slice(1)); });
+
+  document.addEventListener("click", function (e) {
+    var pg = e.target.closest("[data-page]");
+    if (pg) { show(pg.getAttribute("data-page")); return; }
+    var go = e.target.closest("[data-go]");
+    if (go) {
+      var k = go.getAttribute("data-go");
+      if (FOLD_PAGE[k]) show(FOLD_PAGE[k], k); else show(k);
+      return;
+    }
+    var cp = e.target.closest("button.copy");
+    if (cp) doCopy(cp);
+  });
+
+  // 복사
+  var toast = document.getElementById("toast"), toastTimer;
+  function showToast(msg) {
+    toast.textContent = msg; toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 1800);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function doCopy(btn) {
+    var text = btn.getAttribute("data-text");
+    if (text === null) {
+      var src = document.getElementById(btn.getAttribute("data-from"));
+      text = src ? src.textContent.trim() : "";
+    }
+    function done(ok) {
+      if (ok) {
+        var old = btn.textContent;
+        btn.classList.add("ok"); btn.textContent = "복사됨 ✓";
+        showToast("복사했어요! 미리캔버스에 붙여 넣어요");
+        setTimeout(function () { btn.classList.remove("ok"); btn.textContent = old; }, 1500);
+      } else {
+        showToast("복사하지 못했어요. 글을 직접 선택해 복사해 주세요");
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+    } else {
+      done(fallbackCopy(text));
+    }
+  }
+
+  // 진행률
+  function update() {
+    var total = 0, done = 0, groups = {};
+    document.querySelectorAll('ul.steps').forEach(function (ul) {
+      var key = ul.getAttribute("data-steps");
+      var boxes = ul.querySelectorAll('input[type="checkbox"]');
+      var d = 0;
+      boxes.forEach(function (b) {
+        var on = !!state[b.id];
+        b.checked = on;
+        b.parentNode.classList.toggle("on", on);
+        if (on) d++;
+      });
+      groups[key] = [d, boxes.length];
+      total += boxes.length; done += d;
+    });
+    document.querySelectorAll("[data-prog]").forEach(function (el) {
+      var g = groups[el.getAttribute("data-prog")];
+      if (g) el.textContent = g[0] + " / " + g[1];
+    });
+    PRACTICES.forEach(function (p) {
+      var g = groups[p.id];
+      var node = document.querySelector('[data-nodeprog="' + p.id + '"]');
+      if (g && node) {
+        node.textContent = g[0] + " / " + g[1] + " 단계";
+        node.parentNode.classList.toggle("done", g[0] === g[1] && g[1] > 0);
+      }
+    });
+    var gv = groups.v, nv = document.querySelector('[data-nodeprog="v"]');
+    if (gv && nv) { nv.textContent = "점검 " + gv[0] + " / " + gv[1]; nv.parentNode.classList.toggle("done", gv[0] === gv[1] && gv[1] > 0); }
+    document.getElementById("totalText").textContent = done + " / " + total + " 단계";
+    document.getElementById("navProg").textContent = done + " / " + total;
+    var pct = total ? Math.round(done / total * 100) : 0;
+    document.getElementById("totalFill").style.width = pct + "%";
+    document.getElementById("totalBar").setAttribute("aria-valuenow", pct);
+  }
+
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t && t.matches('ul.steps input[type="checkbox"]')) {
+      if (t.checked) state[t.id] = 1; else delete state[t.id];
+      save(); update();
+    }
+  });
+  document.getElementById("resetAll").addEventListener("click", function () {
+    state = {}; save(); update(); showToast("체크를 모두 지웠어요");
+  });
+
+  update();
+})();
+</script>
+
+<script>
+(function () {
+  var EMO = { p1: "🍲", p2: "🖼️", p3: "📊", p4: "🤖", p5: "🎬", verify: "✅", after: "🌱" };
+  var main = document.getElementById("pages");
+  var pages = {};
+  ["p1", "p2", "p3", "p4", "p5", "done"].forEach(function (k) {
+    var d = document.createElement("div"); d.className = "page" + (k === "done" ? " done-page" : ""); d.id = "pg-" + k; d.hidden = true;
+    main.appendChild(d); pages[k] = d;
+  });
+  // 설명 구역은 접이식으로 바꿔 관련 실습 아래에 둔다
+  var FOLD_TO = { exA: "p1", exB: "p2", exC: "p5" };
+  Object.keys(FOLD_TO).forEach(function (id) {
+    var sec = document.getElementById(id); if (!sec) return;
+    var tag = sec.querySelector(".tag").textContent.trim();
+    var ttl = sec.querySelector("h2").textContent.trim();
+    var det = document.createElement("details"); det.className = "fold"; det.id = id;
+    det.innerHTML = '<summary><i class="ico ex sm"><i class="em">📖</i></i><span class="ft"><small>' + tag + '</small>' + ttl + '</span><span class="more"></span></summary><div class="fold-body"></div>';
+    var body = det.querySelector(".fold-body");
+    Array.prototype.slice.call(sec.children).forEach(function (c) { if (!c.classList.contains("sec-head")) body.appendChild(c); });
+    sec.parentNode.removeChild(sec);
+    pages[FOLD_TO[id]].setAttribute("data-fold", id);
+    pages[FOLD_TO[id]].appendChild(det);
+  });
+  // 실습과 마무리 구역 배치
+  ["p1", "p2", "p3", "p4", "p5"].forEach(function (id) {
+    var sec = document.getElementById(id);
+    pages[id].insertBefore(sec, pages[id].firstChild);
+  });
+  ["verify", "after"].forEach(function (id) { pages.done.appendChild(document.getElementById(id)); });
+  var foot = document.querySelector("footer");
+  if (foot) pages.done.appendChild(foot);
+
+  document.querySelectorAll("section.block").forEach(function (sec) {
+    sec.classList.add("pr");
+    var head = sec.querySelector(".sec-head"); if (!head) return;
+    var tag = head.querySelector(".tag"), h2 = head.querySelector("h2");
+    if (sec.id === "verify" || sec.id === "after") tag.classList.remove("explain");
+    var wrap = document.createElement("div"); wrap.className = "ttl";
+    head.insertBefore(wrap, tag); wrap.appendChild(tag); wrap.appendChild(h2);
+    var badge = document.createElement("i"); badge.className = "ico pr";
+    badge.innerHTML = '<i class="em">' + (EMO[sec.id] || "📖") + '</i>';
+    head.insertBefore(badge, wrap);
+  });
+  document.querySelectorAll(".check > b").forEach(function (b) { b.insertAdjacentHTML("afterbegin", '<i class="em">👀</i>'); });
+  document.querySelectorAll(".stuck > b").forEach(function (b) { b.insertAdjacentHTML("afterbegin", '<i class="em">🆘</i>'); });
+
+  // 이전·다음 이동
+  var ORDER = ["home", "p1", "p2", "p3", "p4", "p5", "done"];
+  var NAME = { home: "홈", p1: "실습 1", p2: "실습 2", p3: "실습 3", p4: "실습 4", p5: "실습 5", done: "마무리" };
+  ORDER.slice(1).forEach(function (k, i) {
+    var prev = ORDER[i], next = ORDER[i + 2];
+    var d = document.createElement("div"); d.className = "pager";
+    d.innerHTML = '<button class="btn" type="button" data-page="' + prev + '">← ' + NAME[prev] + '</button>' + (next ? '<button class="btn main" type="button" data-page="' + next + '">' + NAME[next] + ' →</button>' : '');
+    var pg = document.getElementById("pg-" + k);
+    var f = pg.querySelector("footer");
+    if (f) pg.insertBefore(d, f); else pg.appendChild(d);
+  });
+
+  var start = (location.hash || "").slice(1);
+  window.mcShow(start || "home");
+})();
+</script>
+</body>
+</html>
